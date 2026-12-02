@@ -14,6 +14,18 @@ Static web publication and synchronized Word (`.docx`) repository for the Yukon-
 - `.github/workflows/community-pr.yml`: Automated workflow that opens Pull Requests (for corrections and new entries) or Issues (for unstructured feedback) owned by `ykd-directory-bot[bot]`.
 - `.github/workflows/deploy.yml`: Builds and deploys `docs/` to GitHub Pages on pushes to `main`.
 
+## GitHub Actions & Pages Configuration
+
+To activate the inline contribution controls (`Contribute / Feedback`, `Add Entry`, `Suggest Correction`, `Feedback`, and `Suggest Edit`) on the live site:
+
+1. **GitHub Pages source:** In **Settings > Pages > Build and deployment**, set **Source** to **GitHub Actions** (not **Deploy from a branch**). Otherwise GitHub Pages serves the committed `docs/index.html`, which is built without `YKD_RELAY_URL` and keeps contribution buttons hidden.
+2. **Repository secrets:** In **Settings > Secrets and variables > Actions > Secrets**, add `YKD_BOT_APP_ID` and `YKD_BOT_PRIVATE_KEY` as **Repository secrets** (see `worker/README.md`).
+3. **Repository variable (`YKD_RELAY_URL`):** In **Settings > Secrets and variables > Actions > Variables**, add `YKD_RELAY_URL` under **Repository variables** (for example, `https://ykd-directory-relay.ykguide.workers.dev/submit`).
+   - Use a **Repository variable**, not an **Environment variable** (such as under `github-pages`), an **Organization variable**, or a **Repository secret**.
+   - Both `.github/workflows/deploy.yml` (which uses `environment: github-pages`) and `.github/workflows/community-pr.yml` (which runs without an `environment:` block) read `${{ vars.YKD_RELAY_URL }}` and inject it into the `scripts/build_site.py` step as a runtime environment variable (`YKD_RELAY_URL`). Setting it only as a `github-pages` environment variable excludes `community-pr.yml`, and placing it in Secrets leaves `vars.YKD_RELAY_URL` empty.
+   - An organization variable is only needed if multiple repositories in `YKDguide` share the same relay endpoint.
+4. **Rebuild the live site:** After adding or updating `YKD_RELAY_URL`, trigger **Actions > Deploy to GitHub Pages > Run workflow** so `docs/index.html` is rebuilt with the relay endpoint.
+
 ## Local Build & Verification
 
 ```bash
@@ -21,3 +33,5 @@ python3 scripts/extract_docx.py
 python3 scripts/verify_fidelity.py
 python3 scripts/build_site.py
 ```
+
+When `YKD_RELAY_URL` is unset in your local shell environment, `scripts/build_site.py` builds the static site with all contribution buttons hidden by design. To preview the contribution UI locally, export `YKD_RELAY_URL` before running `python3 scripts/build_site.py`.
