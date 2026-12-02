@@ -13,6 +13,7 @@ Static web publication and synchronized Word (`.docx`) repository for the Yukon-
 - `worker/`: Stateless Cloudflare Worker relay (`ykd-directory-relay`) for accountless community submissions via `ykd-directory-bot[bot]`. See `worker/README.md` for deployment instructions.
 - `.github/workflows/community-pr.yml`: Automated workflow that opens Pull Requests (for corrections and new entries) or Issues (for unstructured feedback) owned by `ykd-directory-bot[bot]`.
 - `.github/workflows/deploy.yml`: Builds and deploys `docs/` to GitHub Pages on pushes to `main`.
+- `TROUBLESHOOTING.md`: Diagnostic checklist for contribution button visibility, GitHub Actions workflow logs, and GitHub issue list indexing discrepancies.
 
 ## GitHub Actions & Pages Configuration
 

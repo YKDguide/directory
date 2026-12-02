@@ -107,3 +107,5 @@ In `https://github.com/YKDguide/directory/settings/secrets/actions`:
 4. Run the **Deploy to GitHub Pages** workflow (**Actions > Deploy to GitHub Pages > Run workflow**) so the live site is rebuilt with the relay endpoint.
 
 While `YKD_RELAY_URL` is unset, all contribution buttons on the website remain hidden automatically so visitors never encounter an unconfigured form. Setting the variable and re-running the deployment activates them on the live site.
+
+For additional diagnostics (missing buttons, GitHub Actions step logs, or created issues missing from `/issues` search lists), see `../TROUBLESHOOTING.md`.
