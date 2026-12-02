@@ -811,7 +811,7 @@ def build_site():
     <footer class="site-footer">
         <div>Yukon-Kuskokwim Delta Regional Directory &amp; Housing Resources Guide</div>
         <div class="footer-links">
-            <a href="https://github.com/YKDguide/directory/tree/main/_paper" target="_blank" rel="noopener">Source Word Documents (_paper)</a>
+            <a href="https://github.com/YKDguide/directory/tree/main/_paper" target="_blank" rel="noopener">Source Word Documents</a>
             <a href="https://github.com/YKDguide/directory/pulls" target="_blank" rel="noopener">Open Community Pull Requests</a>
             <a href="https://github.com/YKDguide/directory" target="_blank" rel="noopener">GitHub Repository</a>
         </div>
