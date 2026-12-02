@@ -1,0 +1,105 @@
+name: Process Community Contribution
+
+on:
+  repository_dispatch:
+    types: [community_submission]
+
+permissions:
+  contents: read
+
+jobs:
+  handle-submission:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate GitHub App Token
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.YKD_BOT_APP_ID }}
+          private-key: ${{ secrets.YKD_BOT_PRIVATE_KEY }}
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Apply Contribution and Rebuild Artifacts
+        id: apply
+        env:
+          SUBMISSION_PAYLOAD: ${{ toJson(github.event.client_payload.submission) }}
+          YKD_RELAY_URL: ${{ vars.YKD_RELAY_URL }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+
+          raw = os.environ.get('SUBMISSION_PAYLOAD', '')
+          if not raw or raw == 'null':
+              raise SystemExit('Missing submission payload in repository_dispatch event.')
+
+          with open('/tmp/submission.json', 'w', encoding='utf-8') as f:
+              f.write(raw)
+
+          subprocess.run(
+              [
+                  sys.executable,
+                  'scripts/apply_contribution.py',
+                  '--payload-file',
+                  '/tmp/submission.json',
+                  '--meta-out',
+                  '/tmp/meta.json',
+              ],
+              check=True,
+          )
+
+          with open('/tmp/meta.json', 'r', encoding='utf-8') as f:
+              meta = json.load(f)
+
+          with open('/tmp/body.md', 'w', encoding='utf-8') as f:
+              f.write(meta['body'])
+
+          gh_out = os.environ['GITHUB_OUTPUT']
+          with open(gh_out, 'a', encoding='utf-8') as out:
+              out.write(f"mode={meta['mode']}\n")
+              out.write(f"branch_name={meta.get('branch_name', '')}\n")
+              out.write(f"title={meta['title']}\n")
+              if meta.get('commit_message'):
+                  out.write("commit_message<<EOF\n")
+                  out.write(meta['commit_message'] + "\n")
+                  out.write("EOF\n")
+          PY
+
+      - name: Open Review Issue for Unstructured Feedback
+        if: steps.apply.outputs.mode == 'issue'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ISSUE_TITLE: ${{ steps.apply.outputs.title }}
+        run: |
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "$ISSUE_TITLE" \
+            --body-file /tmp/body.md
+
+      - name: Open Pull Request for Document Update
+        if: steps.apply.outputs.mode == 'pr'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          add-paths: |
+            _paper
+            _site_data
+            index.html
+            docs/index.html
+          branch: ${{ steps.apply.outputs.branch_name }}
+          title: ${{ steps.apply.outputs.title }}
+          body-path: /tmp/body.md
+          commit-message: ${{ steps.apply.outputs.commit_message }}
+          author: "${{ steps.app-token.outputs.app-slug }}[bot] <${{ secrets.YKD_BOT_APP_ID }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com>"
+          committer: "${{ steps.app-token.outputs.app-slug }}[bot] <${{ secrets.YKD_BOT_APP_ID }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com>"

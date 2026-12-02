@@ -1,0 +1,11 @@
+name = "ykd-directory-relay"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://ykdguide.github.io"
+GITHUB_REPO = "YKDguide/directory"
+
+# Required encrypted secrets (set via `npx wrangler secret put <NAME>`):
+# - YKD_BOT_APP_ID: Numeric App ID of the ykd-directory-bot GitHub App
+# - YKD_BOT_PRIVATE_KEY: PEM private key generated for the GitHub App
