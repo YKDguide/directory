@@ -23,9 +23,9 @@ This folder contains the stateless Cloudflare Worker (`ykd-directory-relay`) tha
    - **Pull requests:** Read and write
    - **Issues:** Read and write
    - **Metadata:** Read-only (selected automatically)
-4. Under **Where can this GitHub App be installed?**, choose **Only on this account**, then click **Create GitHub App**.
-5. Record the numeric **App ID** shown on the App page.
-6. Scroll down to **Private keys** and click **Generate a private key**. Save the downloaded `.pem` file securely.
+4. Under **Where can this GitHub App be installed?**, choose **Only on this account**, then click **Create GitHub App** at the bottom of the page.
+5. On the App's **General** settings page, record the numeric **App ID** shown near the top under **About**.
+6. In the left sidebar of the GitHub App settings page, click **Credentials**, select the **Key pairs** tab, and click **New key** (or **Generate a private key**). Your browser will automatically download a `.pem` file; save it securely.
 7. Click **Install App** in the left sidebar and install `ykd-directory-bot` **only** on the `YKDguide/directory` repository.
 
 ## Step 2: Configure GitHub Repository Secrets and Variables
@@ -34,7 +34,7 @@ In `https://github.com/YKDguide/directory/settings/secrets/actions`:
 
 1. Under **Secrets**, add two **Repository secrets**:
    - `YKD_BOT_APP_ID`: The numeric App ID from Step 1.
-   - `YKD_BOT_PRIVATE_KEY`: The full contents of the `.pem` file (including `-----BEGIN RSA PRIVATE KEY-----` and `-----END RSA PRIVATE KEY-----`).
+   - `YKD_BOT_PRIVATE_KEY`: The full contents of the downloaded `.pem` file (including the `-----BEGIN ... PRIVATE KEY-----` and `-----END ... PRIVATE KEY-----` header and footer lines).
 2. Under the **Variables** tab, add one **Repository variable** (after completing Step 3 if your Worker URL differs from the default):
    - `YKD_RELAY_URL`: Your deployed Cloudflare Worker endpoint, for example `https://ykd-directory-relay.<your-subdomain>.workers.dev/submit`.
 
