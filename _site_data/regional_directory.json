@@ -3754,14 +3754,14 @@
   {
     "type": "paragraph",
     "style": null,
-    "text": "City of Scammon BayP.O. Box 90Scammon Bay, Alaska 99662Phone: (907) 558-5521  Fax: (907) 558-5522Native Village of Scammon BayP.O. Box 90Scammon Bay, Alaska 99662Phone: (907) 558-5523  Fax: (907) 558-5524Scammon Bay CorporationP.O. Box 69Scammon Bay, Alaska 99662Phone: (907) 558-5525YKHC – Scammon Bay ClinicPhone: (907) 558-5526Scammon Bay School (LYSD)Phone: (907) 558-5527",
-    "editable_text": "City of Scammon Bay\nP.O. Box 90\nScammon Bay, Alaska 99662\nPhone: (907) 558-5521  Fax: (907) 558-5522\n\nNative Village of Scammon Bay\nP.O. Box 90\nScammon Bay, Alaska 99662\nPhone: (907) 558-5523  Fax: (907) 558-5524\n\nScammon Bay Corporation\nP.O. Box 69\nScammon Bay, Alaska 99662\nPhone: (907) 558-5525\n\nYKHC – Scammon Bay Clinic\nPhone: (907) 558-5526\n\nScammon Bay School (LYSD)\nPhone: (907) 558-5527",
+    "text": "City of Scammon BayP.O. Box 90Scammon Bay, Alaska 99662Phone: (907) 558-5521  Fax: (907) 558-5522Native Village of Scammon BayP.O. Box 90Scammon Bay, Alaska 99662Phone: (907) 558-5523  Fax: (907) 558-5524Scammon Bay CorporationP.O. Box 69Scammon Bay, Alaska 99662Phone: (907) 558-5525YKHC – Scammon Bay ClinicPhone: (907) 558-5526Scammon Bay School (LYSD)Phone: (907) 558-5527Fax: Test-test-test",
+    "editable_text": "City of Scammon Bay\nP.O. Box 90\nScammon Bay, Alaska 99662\nPhone: (907) 558-5521  Fax: (907) 558-5522\n\nNative Village of Scammon Bay\nP.O. Box 90\nScammon Bay, Alaska 99662\nPhone: (907) 558-5523  Fax: (907) 558-5524\n\nScammon Bay Corporation\nP.O. Box 69\nScammon Bay, Alaska 99662\nPhone: (907) 558-5525\n\nYKHC – Scammon Bay Clinic\nPhone: (907) 558-5526\n\nScammon Bay School (LYSD)\nPhone: (907) 558-5527\n\nFax: Test-test-test",
     "section": "Scammon Bay",
     "locator": {
       "part": "word/document.xml",
       "kind": "p",
       "index": 320,
-      "sha256": "34c647f811a75a7e"
+      "sha256": "72d667b482ea6fa9"
     },
     "block_id": "dir-0268"
   },
