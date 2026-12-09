@@ -100,8 +100,12 @@ In `https://github.com/YKDguide/directory/settings/secrets/actions`:
 1. Under **Secrets**, add two **Repository secrets**:
    - `YKD_BOT_APP_ID`: The numeric App ID from Step 1.
    - `YKD_BOT_PRIVATE_KEY`: The full contents of the downloaded `.pem` file (including the `-----BEGIN ... PRIVATE KEY-----` and `-----END ... PRIVATE KEY-----` header and footer lines).
-2. Under the **Variables** tab, add one **Repository variable**:
+2. Under the **Variables** tab, add one **Repository variable** in the **Repository variables** section (not **Environment variables**, **Organization variables**, or **Secrets**):
    - `YKD_RELAY_URL`: `https://ykd-directory-relay.ykguide.workers.dev/submit`
-3. Run the **Deploy to GitHub Pages** workflow (**Actions > Deploy to GitHub Pages > Run workflow**) so the live site is rebuilt with the relay endpoint.
+   - Why **Repository variable**: Both `.github/workflows/deploy.yml` (which declares `environment: github-pages`) and `.github/workflows/community-pr.yml` (which runs without an `environment:` block) read `${{ vars.YKD_RELAY_URL }}` and map it into the build step's runtime `env:` as `YKD_RELAY_URL`. An environment variable scoped only to `github-pages` is unavailable to `community-pr.yml`, a secret leaves `vars.YKD_RELAY_URL` empty, and an organization variable is only needed if sharing across multiple repositories.
+3. In **Settings > Pages > Build and deployment**, confirm **Source** is set to **GitHub Actions** (not **Deploy from a branch**, which would serve the committed `docs/index.html` with `YKD_RELAY_URL` unset).
+4. Run the **Deploy to GitHub Pages** workflow (**Actions > Deploy to GitHub Pages > Run workflow**) so the live site is rebuilt with the relay endpoint.
 
 While `YKD_RELAY_URL` is unset, all contribution buttons on the website remain hidden automatically so visitors never encounter an unconfigured form. Setting the variable and re-running the deployment activates them on the live site.
+
+For additional diagnostics (missing buttons, GitHub Actions step logs, or created issues missing from `/issues` search lists), see `../TROUBLESHOOTING.md`.
