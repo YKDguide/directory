@@ -423,6 +423,35 @@ def build_site():
         }}
 
         /* Table Styling */
+        .doc-figure-group {{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.25rem 0 1.5rem 0;
+        }}
+
+        .doc-figure {{
+            max-width: 100%;
+            text-align: center;
+        }}
+
+        .doc-figure img {{
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 0 auto;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: #ffffff;
+        }}
+
+        .doc-figure figcaption {{
+            margin-top: 0.4rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }}
+
         .doc-table-wrapper {{
             overflow-x: auto;
             margin: 1.5rem 0;
@@ -714,10 +743,10 @@ def build_site():
             </div>
             <div class="header-controls">
                 <nav class="nav-tabs">
-                    <button class="tab-btn active" id="tab-dir" onclick="switchTab('dir')">Regional Directory</button>
-                    <button class="tab-btn" id="tab-guide" onclick="switchTab('guide')">Housing Resources Guide</button>
+                    <button class="tab-btn active" id="tab-guide" onclick="switchTab('guide')">Housing Resources Guide</button>
+                    <button class="tab-btn" id="tab-dir" onclick="switchTab('dir')">Regional Directory</button>
                 </nav>
-                <a id="docx-download-link" class="header-link-btn" href="https://github.com/YKDguide/directory/raw/main/_paper/2026%20YK_Regional_Directory%20Draft.docx" target="_blank" rel="noopener">Download .docx</a>
+                <a id="docx-download-link" class="header-link-btn" href="https://github.com/YKDguide/directory/raw/main/_paper/Yukon-Kuskokwim%20Delta%20Housing%20Resources%20Guide%20%26%20Directory%20(YK%20Directory)%20Jan.%2027%202026.docx" target="_blank" rel="noopener">Download .docx</a>
                 <button type="button" id="header-contrib-btn" style="display: {contrib_btn_display};" class="header-link-btn header-primary-btn" onclick="openGeneralContributionModal()">Contribute / Feedback</button>
             </div>
         </div>
@@ -749,7 +778,7 @@ def build_site():
             <div class="modal-header">
                 <div>
                     <h2 class="modal-title" id="modal-title">Submit Directory Update or Feedback</h2>
-                    <div class="modal-subtitle" id="modal-doc-context">Regional Directory</div>
+                    <div class="modal-subtitle" id="modal-doc-context">Housing Resources Guide</div>
                 </div>
                 <button type="button" class="modal-close-btn" onclick="closeContributionModal()">Close</button>
             </div>
@@ -821,6 +850,7 @@ def build_site():
         const dirData = {dir_json_str};
         const guideData = {guide_json_str};
         const DEFAULT_RELAY_URL = {relay_url_json};
+        const MEDIA_BASE = '__MEDIA_BASE__';
 
         const DOC_META = {{
             dir: {{
@@ -833,7 +863,7 @@ def build_site():
             }}
         }};
 
-        let currentTab = 'dir';
+        let currentTab = 'guide';
         let activeSubmissionState = {{
             block_id: null,
             locator: null,
@@ -864,6 +894,35 @@ def build_site():
 
         function slugify(text) {{
             return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }}
+
+        function buildFigureGroup(images) {{
+            const group = document.createElement('div');
+            group.className = 'doc-figure-group';
+            (images || []).forEach(img => {{
+                const figure = document.createElement('figure');
+                figure.className = 'doc-figure';
+
+                const imgEl = document.createElement('img');
+                imgEl.src = MEDIA_BASE + img.src;
+                imgEl.alt = img.alt || 'Figure from the source document';
+                imgEl.loading = 'lazy';
+                imgEl.decoding = 'async';
+                if (img.width_in && img.height_in) {{
+                    // Reserve layout space using the size defined in the Word document (96 px per inch)
+                    imgEl.width = Math.round(img.width_in * 96);
+                    imgEl.height = Math.round(img.height_in * 96);
+                }}
+                figure.appendChild(imgEl);
+
+                if (img.alt) {{
+                    const caption = document.createElement('figcaption');
+                    caption.textContent = img.alt;
+                    figure.appendChild(caption);
+                }}
+                group.appendChild(figure);
+            }});
+            return group;
         }}
 
         function renderContent() {{
@@ -901,6 +960,8 @@ def build_site():
                     textContent = displayParagraphText;
                 }} else if (item.type === 'table') {{
                     textContent = item.rows.map(r => r.join(' ')).join(' ');
+                }} else if (item.type === 'image') {{
+                    textContent = (item.images || []).map(img => img.alt || '').join(' ');
                 }}
 
                 if (searchVal !== '') {{
@@ -909,6 +970,13 @@ def build_site():
 
                 if (matchesSearch) {{
                     matchCount++;
+
+                    if (item.type === 'image') {{
+                        currentTocContainer = null;
+                        currentTocGrid = null;
+                        root.appendChild(buildFigureGroup(item.images));
+                        return;
+                    }}
 
                     if (item.type === 'paragraph') {{
                         const isHeading2 = item.style === 'Heading2';
@@ -978,6 +1046,9 @@ def build_site():
                             tocList.appendChild(li);
 
                             root.appendChild(headingEl);
+                            if (item.images && item.images.length) {{
+                                root.appendChild(buildFigureGroup(item.images));
+                            }}
                         }} else {{
                             const wrapper = document.createElement('div');
                             wrapper.className = 'paragraph-block';
@@ -990,6 +1061,10 @@ def build_site():
                                 pEl.textContent = displayParagraphText;
                             }}
                             wrapper.appendChild(pEl);
+
+                            if (item.images && item.images.length) {{
+                                wrapper.appendChild(buildFigureGroup(item.images));
+                            }}
 
                             if (relayEnabled && item.locator && !item.synthetic) {{
                                 wrapper.className = 'paragraph-block editable';
@@ -1279,12 +1354,14 @@ def build_site():
 </html>
 """
 
+    # The repository-root copy references media inside docs/, while the published
+    # docs/index.html (served by GitHub Pages) references media relative to itself.
     with open('index.html', 'w', encoding='utf-8') as f:
-        f.write(html_content)
+        f.write(html_content.replace('__MEDIA_BASE__', 'docs/'))
 
     os.makedirs('docs', exist_ok=True)
     with open('docs/index.html', 'w', encoding='utf-8') as f:
-        f.write(html_content)
+        f.write(html_content.replace('__MEDIA_BASE__', ''))
 
     print('Site HTML files successfully built with interactive TOC anchors and contribution UI: index.html & docs/index.html')
 

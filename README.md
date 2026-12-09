@@ -6,7 +6,7 @@ Static web publication and synchronized Word (`.docx`) repository for the Yukon-
 
 - `_paper/`: Canonical Word (`.docx`) documents for the Regional Directory and Housing Resources Guide.
 - `_site_data/`: Coordinate-indexed JSON intermediate representations extracted from `_paper/*.docx`.
-- `scripts/extract_docx.py`: Extracts paragraphs, tables, and footnotes with OOXML node locators and SHA-256 content hashes.
+- `scripts/extract_docx.py`: Extracts paragraphs, tables, footnotes, and embedded figures with OOXML node locators and SHA-256 content hashes. Figures are copied to `docs/media/<doc>/` for publication.
 - `scripts/verify_fidelity.py`: Enforces character-level parity between `_paper/*.docx` XML and `_site_data/*.json`.
 - `scripts/build_site.py`: Builds `index.html` and `docs/index.html` with search, table of contents navigation, `.docx` download links, and the community contribution interface.
 - `scripts/apply_contribution.py`: Applies surgical in-place OOXML updates or section additions to `_paper/*.docx`, verifies fidelity, and rebuilds static site artifacts.

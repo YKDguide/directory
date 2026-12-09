@@ -97,6 +97,7 @@ jobs:
             _site_data
             index.html
             docs/index.html
+            docs/media
           branch: ${{ steps.apply.outputs.branch_name }}
           title: ${{ steps.apply.outputs.title }}
           body-path: /tmp/body.md
